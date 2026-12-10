@@ -76,17 +76,61 @@ void crearMeta(Meta *meta)
     }
 }
 
-/* Muestra el saldo actual y, cuando hay meta, su avance y estado. */
+/* Escribe la meta y su avance en la salida indicada. */
+static void escribirMeta(FILE *salida, const Meta *meta, double saldo)
+{
+    if (meta->id == 0) {
+        fprintf(salida, "No hay meta activa.\n");
+        return;
+    }
+    fprintf(salida, "Meta: %s\nObjetivo: %.2f\nProgreso: %.2f%%\nEstado: %s\n",
+            meta->nombre, meta->montoObjetivo, calcularProgreso(saldo, meta->montoObjetivo),
+            metaCompletada(saldo, meta->montoObjetivo) ? "COMPLETADO" : "PENDIENTE");
+}
+
+/* Muestra el saldo actual y el avance de la meta en consola. */
 void consultarMeta(const Meta *meta, const Ingreso *ing, int nIng, const Gasto *gas, int nGas)
 {
     double saldo = calcularSaldo(ing, nIng, gas, nGas);
     printf("Saldo disponible: %.2f\n", saldo);
-    if (meta->id == 0) {
-        printf("No hay meta activa.\n");
-        return;
-    }
-    printf("Meta: %s\nObjetivo: %.2f\nProgreso: %.2f%%\nEstado: %s\n",
-           meta->nombre, meta->montoObjetivo, calcularProgreso(saldo, meta->montoObjetivo),
-           metaCompletada(saldo, meta->montoObjetivo) ? "COMPLETADO" : "PENDIENTE");
+    escribirMeta(stdout, meta, saldo);
 }
 
+/* Escribe el reporte en ruta. Devuelve 1 si pudo escribir y cerrar el archivo. */
+int generarReporte(const char *ruta, const Ingreso *ing, int nIng,
+                   const Gasto *gas, int nGas, const Meta *meta)
+{
+    FILE *archivo = fopen(ruta, "w");
+    if (archivo == NULL) {
+        return 0;
+    }
+
+    double ingresos = totalIngresos(ing, nIng);
+    double gastos = totalGastos(gas, nGas);
+    double saldo = ingresos - gastos;
+
+    fprintf(archivo, "=========== ECONOMIX - REPORTE ===========\n\nINGRESOS\n");
+    fprintf(archivo, "ID   Fecha        Concepto                 Fuente             Monto\n");
+    for (int i = 0; i < nIng; i++) {
+        const Ingreso *p = &ing[i];
+        fprintf(archivo, "%-4d %02d/%02d/%04d   %-24s %-18s %.2f\n",
+                p->id, p->fecha.dia, p->fecha.mes, p->fecha.anio,
+                p->concepto, p->fuente, p->monto);
+    }
+    fprintf(archivo, "Total de ingresos: %.2f\n\nGASTOS\n", ingresos);
+    fprintf(archivo, "ID   Fecha        Concepto                 Categoria          Monto\n");
+    for (int i = 0; i < nGas; i++) {
+        const Gasto *p = &gas[i];
+        fprintf(archivo, "%-4d %02d/%02d/%04d   %-24s %-18s %.2f\n",
+                p->id, p->fecha.dia, p->fecha.mes, p->fecha.anio,
+                p->concepto, p->categoria, p->monto);
+    }
+    fprintf(archivo, "Total de gastos: %.2f\n\nSALDO DISPONIBLE: %.2f\n\n", gastos, saldo);
+    escribirMeta(archivo, meta, saldo);
+
+    int exito = !ferror(archivo);
+    if (fclose(archivo) != 0) {
+        exito = 0;
+    }
+    return exito;
+}

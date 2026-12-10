@@ -7,7 +7,7 @@
  * Fecha:    06/12/2026
  *
  * Archivo principal: solo contiene el menu y las llamadas a las
- * bibliotecas. Etapa 4: administracion de ingresos y gastos.
+ * bibliotecas. Etapa 6: reporte y guardado al salir.
  */
 
 #include <stdio.h>
@@ -47,6 +47,7 @@ int main(void)
     Ingreso *ingresos = cargarIngresos(ARCHIVO_INGRESOS, &numIngresos, &exito);
     int opcion;
     int tipo;
+    int estadoSalida = EXIT_SUCCESS;
 
     if (!exito) {
         fprintf(stderr, "No se pudieron cargar los ingresos de %s.\n",
@@ -126,11 +127,37 @@ int main(void)
                 consultarMeta(&meta, ingresos, numIngresos, gastos, numGastos);
                 break;
             case 9:
-                printf("Generar reporte: pendiente (etapa 6).\n");
+                if (generarReporte(ARCHIVO_REPORTE, ingresos, numIngresos, gastos, numGastos, &meta)) {
+                    printf("Reporte guardado en %s.\n", ARCHIVO_REPORTE);
+                } else {
+                    fprintf(stderr, "No se pudo guardar %s.\n", ARCHIVO_REPORTE);
+                }
                 break;
-            case 0:
-                printf("Saliendo de ECONOMIX.\n");
+            case 0: {
+                int guardoIngresos = guardarIngresos(ARCHIVO_INGRESOS, ingresos, numIngresos);
+                int guardoGastos = guardarGastos(ARCHIVO_GASTOS, gastos, numGastos);
+                int guardoMeta = guardarMeta(ARCHIVO_META, &meta);
+                if (guardoIngresos && guardoGastos && guardoMeta) {
+                    printf("Datos guardados. Saliendo de ECONOMIX.\n");
+                } else {
+                    if (!guardoIngresos) {
+                        fprintf(stderr, "No se pudo guardar %s.\n", ARCHIVO_INGRESOS);
+                    }
+                    if (!guardoGastos) {
+                        fprintf(stderr, "No se pudo guardar %s.\n", ARCHIVO_GASTOS);
+                    }
+                    if (!guardoMeta) {
+                        fprintf(stderr, "No se pudo guardar %s.\n", ARCHIVO_META);
+                    }
+                    if (feof(stdin) || ferror(stdin)) {
+                        estadoSalida = EXIT_FAILURE;
+                    } else {
+                        printf("Elige 0 para volver a intentar guardar.\n");
+                        opcion = -1;
+                    }
+                }
                 break;
+            }
             default:
                 printf("Opcion no valida.\n");
                 break;
@@ -140,6 +167,6 @@ int main(void)
     liberarIngresos(ingresos);
     liberarGastos(gastos);
 
-    return 0;
+    return estadoSalida;
 }
 

@@ -1,0 +1,19 @@
+=========== ECONOMIX - REPORTE ===========
+
+INGRESOS
+ID   Fecha        Concepto                 Fuente             Monto
+2    10/12/2026   comidaGato               ns                 300.00
+3    22/07/2032   lolazo                   desos              34.00
+Total de ingresos: 334.00
+
+GASTOS
+ID   Fecha        Concepto                 Categoria          Monto
+1    10/12/2026   Comida Perr              mascotas           350.00
+Total de gastos: 350.00
+
+SALDO DISPONIBLE: -16.00
+
+Meta: Talbet
+Objetivo: 3000.00
+Progreso: 0.00%
+Estado: PENDIENTE
