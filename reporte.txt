@@ -2,18 +2,19 @@
 
 INGRESOS
 ID   Fecha        Concepto                 Fuente             Monto
-2    10/12/2026   comidaGato               ns                 300.00
-3    22/07/2032   lolazo                   desos              34.00
-Total de ingresos: 334.00
+1    01/12/2026   Beca de prueba           Escuela            1500.00
+2    03/12/2026   Venta de libros          Venta              450.00
+Total de ingresos: 1950.00
 
 GASTOS
 ID   Fecha        Concepto                 Categoria          Monto
-1    10/12/2026   Comida Perr              mascotas           350.00
-Total de gastos: 350.00
+1    04/12/2026   Pasajes                  Transporte         125.00
+2    05/12/2026   Comida escolar           Alimentacion       249.50
+Total de gastos: 374.50
 
-SALDO DISPONIBLE: -16.00
+SALDO DISPONIBLE: 1575.50
 
-Meta: Talbet
-Objetivo: 3000.00
-Progreso: 0.00%
+Meta: Audifonos
+Objetivo: 2500.00
+Progreso: 63.02%
 Estado: PENDIENTE

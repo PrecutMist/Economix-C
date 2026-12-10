@@ -7,7 +7,7 @@
  * Fecha:    06/12/2026
  *
  * Archivo principal: solo contiene el menu y las llamadas a las
- * bibliotecas. Etapa 6: reporte y guardado al salir.
+ * bibliotecas. Administra ingresos, gastos y una meta de ahorro.
  */
 
 #include <stdio.h>

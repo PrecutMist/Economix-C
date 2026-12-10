@@ -1,1 +1,2 @@
-1;Comida Perr;mascotas;350.00;10/12/2026
+1;Pasajes;Transporte;125.00;04/12/2026
+2;Comida escolar;Alimentacion;249.50;05/12/2026

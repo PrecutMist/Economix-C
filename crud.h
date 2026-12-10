@@ -47,7 +47,6 @@ typedef struct {
 } Meta;
 
 /* ---- Lectura y validacion de datos ---- */
-void limpiarBuffer(void);
 int leerEntero(const char *mensaje, int minimo, int maximo);
 double leerMonto(const char *mensaje);
 void leerTexto(const char *mensaje, char *destino, int tam);
