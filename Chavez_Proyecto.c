@@ -12,7 +12,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "crud.h"
+#include "funcionalidades.h"
 
 /* mostrarMenu: imprime el menu principal. */
 void mostrarMenu(void)
@@ -59,6 +59,14 @@ int main(void)
     if (!exito) {
         fprintf(stderr, "No se pudieron cargar los gastos de %s.\n", ARCHIVO_GASTOS);
         liberarIngresos(ingresos);
+        return EXIT_FAILURE;
+    }
+
+    Meta meta;
+    if (!cargarMeta(ARCHIVO_META, &meta)) {
+        fprintf(stderr, "No se pudo cargar %s.\n", ARCHIVO_META);
+        liberarIngresos(ingresos);
+        liberarGastos(gastos);
         return EXIT_FAILURE;
     }
 
@@ -112,10 +120,10 @@ int main(void)
                 }
                 break;
             case 7:
-                printf("Crear o reemplazar meta: pendiente (etapa 5).\n");
+                crearMeta(&meta);
                 break;
             case 8:
-                printf("Consultar meta y saldo: pendiente (etapa 5).\n");
+                consultarMeta(&meta, ingresos, numIngresos, gastos, numGastos);
                 break;
             case 9:
                 printf("Generar reporte: pendiente (etapa 6).\n");

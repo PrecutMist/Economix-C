@@ -534,23 +534,6 @@ int buscarIngresoPorId(const Ingreso *v, int n, int id)
     return -1;
 }
 
-/* Pide un concepto y muestra todas sus coincidencias exactas. */
-void buscarIngresoPorConcepto(const Ingreso *v, int n)
-{
-    char concepto[LONG_CONCEPTO];
-    int encontrados = 0;
-    leerTexto("Concepto exacto: ", concepto, LONG_CONCEPTO);
-    for (int i = 0; i < n; i++) {
-        if (strcmp(v[i].concepto, concepto) == 0) {
-            mostrarIngreso(&v[i]);
-            encontrados++;
-        }
-    }
-    if (encontrados == 0) {
-        printf("Sin coincidencias.\n");
-    }
-}
-
 /* Pide un ID, muestra el ingreso y devuelve su posicion o -1. */
 static int seleccionarIngreso(const Ingreso *v, int n)
 {
@@ -567,19 +550,17 @@ static int seleccionarIngreso(const Ingreso *v, int n)
     return pos;
 }
 
-/* Permite listar o buscar dentro de los n ingresos. */
+/* Lista los registros al entrar y permite buscar por ID. */
 void consultarIngresos(const Ingreso *v, int n)
 {
-    int opcion;
-    do {
-        printf("1. Ver todos\n2. Buscar por ID\n3. Buscar por concepto\n0. Volver\n");
-        opcion = leerEntero("Opcion: ", 0, 3);
-        switch (opcion) {
-            case 1: listarIngresos(v, n); break;
-            case 2: seleccionarIngreso(v, n); break;
-            case 3: buscarIngresoPorConcepto(v, n); break;
-        }
-    } while (opcion != 0);
+    listarIngresos(v, n);
+    if (n == 0) {
+        return;
+    }
+
+    while (leerEntero("\n1. Buscar por ID\n0. Volver\nOpcion: ", 0, 1) == 1) {
+        seleccionarIngreso(v, n);
+    }
 }
 
 /* Edita un campo del ingreso recibido. El ID se conserva. */
@@ -897,23 +878,6 @@ int buscarGastoPorId(const Gasto *v, int n, int id)
     return -1;
 }
 
-/* Pide un concepto y muestra todas sus coincidencias exactas. */
-void buscarGastoPorConcepto(const Gasto *v, int n)
-{
-    char concepto[LONG_CONCEPTO];
-    int encontrados = 0;
-    leerTexto("Concepto exacto: ", concepto, LONG_CONCEPTO);
-    for (int i = 0; i < n; i++) {
-        if (strcmp(v[i].concepto, concepto) == 0) {
-            mostrarGasto(&v[i]);
-            encontrados++;
-        }
-    }
-    if (encontrados == 0) {
-        printf("Sin coincidencias.\n");
-    }
-}
-
 /* Pide un ID, muestra el gasto y devuelve su posicion o -1. */
 static int seleccionarGasto(const Gasto *v, int n)
 {
@@ -930,19 +894,17 @@ static int seleccionarGasto(const Gasto *v, int n)
     return pos;
 }
 
-/* Permite listar o buscar dentro de los n gastos. */
+/* Lista los registros al entrar y permite buscar por ID. */
 void consultarGastos(const Gasto *v, int n)
 {
-    int opcion;
-    do {
-        printf("1. Ver todos\n2. Buscar por ID\n3. Buscar por concepto\n0. Volver\n");
-        opcion = leerEntero("Opcion: ", 0, 3);
-        switch (opcion) {
-            case 1: listarGastos(v, n); break;
-            case 2: seleccionarGasto(v, n); break;
-            case 3: buscarGastoPorConcepto(v, n); break;
-        }
-    } while (opcion != 0);
+    listarGastos(v, n);
+    if (n == 0) {
+        return;
+    }
+
+    while (leerEntero("\n1. Buscar por ID\n0. Volver\nOpcion: ", 0, 1) == 1) {
+        seleccionarGasto(v, n);
+    }
 }
 
 /* Edita un campo del gasto recibido. El ID se conserva. */
@@ -1003,4 +965,77 @@ Gasto *eliminarGasto(Gasto *v, int *n)
     }
     Gasto *reducido = realloc(v, *n * sizeof *v);
     return reducido != NULL ? reducido : v;
+}
+
+/* Carga la meta activa. Un archivo ausente o vacio representa una meta inactiva. */
+int cargarMeta(const char *ruta, Meta *meta)
+{
+    FILE *archivo = fopen(ruta, "r");
+    Meta leida = {0};
+    if (archivo == NULL) {
+        if (errno != ENOENT) {
+            return 0;
+        }
+        *meta = leida;
+        return 1;
+    }
+    char linea[TAM_LINEA];
+    int estado = leerLinea(archivo, linea);
+    int exito = estado == 0;
+    if (estado == 1) {
+        int inicioMonto = 0;
+        if (sscanf(linea, "1;%79[^;];%n", leida.nombre, &inicioMonto) == 1 && inicioMonto > 0) {
+            char *fin;
+            leida.montoObjetivo = strtod(linea + inicioMonto, &fin);
+            exito = leida.montoObjetivo > 0 && leida.montoObjetivo <= MONTO_MAXIMO
+                && finDeDato(fin) && fgetc(archivo) == EOF;
+            leida.id = 1;
+        }
+    }
+    if (ferror(archivo)) {
+        exito = 0;
+    }
+    if (fclose(archivo) != 0) {
+        exito = 0;
+    }
+    if (exito) {
+        *meta = leida;
+    }
+    return exito;
+}
+
+/* Guarda id, nombre y objetivo. Devuelve 1 si se reemplazo el archivo completo. */
+int guardarMeta(const char *ruta, const Meta *meta)
+{
+    char *temporal = malloc(strlen(ruta) + sizeof ".tmp");
+    if (temporal == NULL) {
+        return 0;
+    }
+    sprintf(temporal, "%s.tmp", ruta);
+    FILE *archivo = fopen(temporal, "w");
+    if (archivo == NULL) {
+        free(temporal);
+        return 0;
+    }
+    int exito = 1;
+    if (meta->id == 1) {
+        char monto[TAM_LINEA];
+        formatearMonto(meta->montoObjetivo, monto);
+        exito = fprintf(archivo, "1;%s;%s\n", meta->nombre, monto) >= 0;
+    }
+    if (fclose(archivo) != 0) {
+        exito = 0;
+    }
+    if (exito) {
+#ifdef _WIN32
+        exito = MoveFileExA(temporal, ruta, MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+        exito = rename(temporal, ruta) == 0;
+#endif
+    }
+    if (!exito) {
+        remove(temporal);
+    }
+    free(temporal);
+    return exito;
 }

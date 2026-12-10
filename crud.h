@@ -1,13 +1,9 @@
 /*
- * Proyecto: ECONOMIX - Administracion de finanzas personales
- * Archivo:  crud.h
- * Alumno:   Chavez Nunez Salvador
- * Boleta:   PENDIENTE
- * Grupo:    1BM1
- * Fecha:    06/12/2026
- *
- * Constantes, estructuras y prototipos de la biblioteca crud.
- * Las declaraciones de etapas posteriores quedan pendientes.
+ * Proyecto: ECONOMIX
+ * Alumno: Chavez Nunez Salvador
+ * Boleta: PENDIENTE
+ * Grupo: 1BM1
+ * Fecha: 06/12/2026
  */
 
 #ifndef CRUD_H
@@ -51,6 +47,7 @@ typedef struct {
 } Meta;
 
 /* ---- Lectura y validacion de datos ---- */
+void limpiarBuffer(void);
 int leerEntero(const char *mensaje, int minimo, int maximo);
 double leerMonto(const char *mensaje);
 void leerTexto(const char *mensaje, char *destino, int tam);
@@ -64,7 +61,6 @@ Ingreso *cargarIngresos(const char *ruta, int *n, int *exito);
 int guardarIngresos(const char *ruta, const Ingreso *v, int n);
 int generarIdIngreso(const Ingreso *v, int n);
 int buscarIngresoPorId(const Ingreso *v, int n, int id);
-void buscarIngresoPorConcepto(const Ingreso *v, int n);
 Ingreso *agregarIngreso(Ingreso *v, int *n);
 void mostrarIngreso(const Ingreso *p);
 void listarIngresos(const Ingreso *v, int n);
@@ -74,13 +70,12 @@ void modificarIngreso(Ingreso *v, int n);
 Ingreso *eliminarIngreso(Ingreso *v, int *n);
 void liberarIngresos(Ingreso *v);
 
-/* ---- Gastos (mismo patron que ingresos) ---- */
+/* ---- Gastos ---- */
 Gasto *ampliarGastos(Gasto *v, int n);
 Gasto *cargarGastos(const char *ruta, int *n, int *exito);
 int guardarGastos(const char *ruta, const Gasto *v, int n);
 int generarIdGasto(const Gasto *v, int n);
 int buscarGastoPorId(const Gasto *v, int n, int id);
-void buscarGastoPorConcepto(const Gasto *v, int n);
 Gasto *agregarGasto(Gasto *v, int *n);
 void mostrarGasto(const Gasto *p);
 void listarGastos(const Gasto *v, int n);
