@@ -7,7 +7,7 @@
  * Fecha:    06/12/2026
  *
  * Archivo principal: solo contiene el menu y las llamadas a las
- * bibliotecas. Etapa 2: carga, registro y listado de ingresos.
+ * bibliotecas. Etapa 4: administracion de ingresos y gastos.
  */
 
 #include <stdio.h>
@@ -39,7 +39,7 @@ void mostrarMenu(void)
     printf("================================\n");
 }
 
-/* main: carga los ingresos, atiende el menu y libera la memoria al salir. */
+/* main: carga los ingresos y gastos, atiende el menu y libera la memoria al salir. */
 int main(void)
 {
     int numIngresos;
@@ -54,6 +54,14 @@ int main(void)
         return EXIT_FAILURE;
     }
 
+    int numGastos;
+    Gasto *gastos = cargarGastos(ARCHIVO_GASTOS, &numGastos, &exito);
+    if (!exito) {
+        fprintf(stderr, "No se pudieron cargar los gastos de %s.\n", ARCHIVO_GASTOS);
+        liberarIngresos(ingresos);
+        return EXIT_FAILURE;
+    }
+
     do {
         mostrarMenu();
         opcion = leerEntero("Selecciona una opcion: ", 0, 9);
@@ -63,13 +71,13 @@ int main(void)
                 ingresos = agregarIngreso(ingresos, &numIngresos);
                 break;
             case 2:
-                printf("Registrar gasto: pendiente (etapa 4).\n");
+                gastos = agregarGasto(gastos, &numGastos);
                 break;
             case 3:
                 consultarIngresos(ingresos, numIngresos);
                 break;
             case 4:
-                printf("Consultar gastos: pendiente (etapa 4).\n");
+                consultarGastos(gastos, numGastos);
                 break;
             case 5:
                 tipo = leerEntero("Es ingreso (1) o gasto (2)? ", 1, 2);
@@ -81,7 +89,7 @@ int main(void)
                         modificarIngreso(ingresos, numIngresos);
                         break;
                     case 2:
-                        printf("Modificar gasto: pendiente (etapa 4).\n");
+                        modificarGasto(gastos, numGastos);
                         break;
                     default:
                         break;
@@ -97,7 +105,7 @@ int main(void)
                         ingresos = eliminarIngreso(ingresos, &numIngresos);
                         break;
                     case 2:
-                        printf("Eliminar gasto: pendiente (etapa 4).\n");
+                        gastos = eliminarGasto(gastos, &numGastos);
                         break;
                     default:
                         break;
@@ -122,6 +130,7 @@ int main(void)
     } while (opcion != 0 && !feof(stdin) && !ferror(stdin));
 
     liberarIngresos(ingresos);
+    liberarGastos(gastos);
 
     return 0;
 }
