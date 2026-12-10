@@ -244,8 +244,7 @@ int confirmar(const char *mensaje)
 
     while (respuesta == -1) {
         printf("%s (S/N): ", mensaje);
-        if (fgets(linea, TAM_LINEA, stdin) == NULL) {
-            linea[0] = '\0';
+        if (fgets(linea, TAM_LINEA, stdin) == NULL) { return 0;
         }
         switch (toupper((unsigned char)linea[0])) {
             case 'S':
@@ -522,4 +521,123 @@ void listarIngresos(const Ingreso *v, int n)
 void liberarIngresos(Ingreso *v)
 {
     free(v);
+}
+
+/* Busca el ID en v y devuelve su posicion, o -1 si no existe. */
+int buscarIngresoPorId(const Ingreso *v, int n, int id)
+{
+    for (int i = 0; i < n; i++) {
+        if (v[i].id == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Pide un concepto y muestra todas sus coincidencias exactas. */
+void buscarIngresoPorConcepto(const Ingreso *v, int n)
+{
+    char concepto[LONG_CONCEPTO];
+    int encontrados = 0;
+    leerTexto("Concepto exacto: ", concepto, LONG_CONCEPTO);
+    for (int i = 0; i < n; i++) {
+        if (strcmp(v[i].concepto, concepto) == 0) {
+            mostrarIngreso(&v[i]);
+            encontrados++;
+        }
+    }
+    if (encontrados == 0) {
+        puts("Sin coincidencias.");
+    }
+}
+
+/* Pide un ID, muestra el ingreso y devuelve su posicion o -1. */
+static int seleccionarIngreso(const Ingreso *v, int n)
+{
+    int id = leerEntero("ID: ", 1, INT_MAX);
+    if (feof(stdin) || ferror(stdin)) {
+        return -1;
+    }
+    int pos = buscarIngresoPorId(v, n, id);
+    if (pos == -1) {
+        puts("ID no encontrado.");
+    } else {
+        mostrarIngreso(&v[pos]);
+    }
+    return pos;
+}
+
+/* Permite listar o buscar dentro de los n ingresos. */
+void consultarIngresos(const Ingreso *v, int n)
+{
+    int opcion;
+    do {
+        puts("1. Ver todos\n2. Buscar por ID\n3. Buscar por concepto\n0. Volver");
+        opcion = leerEntero("Opcion: ", 0, 3);
+        switch (opcion) {
+            case 1: listarIngresos(v, n); break;
+            case 2: seleccionarIngreso(v, n); break;
+            case 3: buscarIngresoPorConcepto(v, n); break;
+        }
+    } while (opcion != 0);
+}
+
+/* Edita un campo del ingreso recibido. El ID se conserva. */
+void editarCamposIngreso(Ingreso *p)
+{
+    puts("1. Concepto\n2. Fuente\n3. Monto\n4. Fecha\n0. Volver");
+    switch (leerEntero("Campo: ", 0, 4)) {
+        case 1: leerTexto("Concepto: ", p->concepto, LONG_CONCEPTO); break;
+        case 2: leerTexto("Fuente: ", p->fuente, LONG_CORTO); break;
+        case 3: p->monto = leerMonto("Monto: "); break;
+        case 4: leerFecha("Fecha: ", &p->fecha); break;
+    }
+}
+
+/* Confirma y guarda un cambio. Recupera el original si falla la escritura. */
+void modificarIngreso(Ingreso *v, int n)
+{
+    int pos = seleccionarIngreso(v, n);
+    if (pos == -1 || !confirmar("Modificar este ingreso?")) {
+        return;
+    }
+    Ingreso anterior = v[pos];
+    editarCamposIngreso(&v[pos]);
+    if (feof(stdin) || ferror(stdin)) {
+        v[pos] = anterior;
+        return;
+    }
+    if (!guardarIngresos(ARCHIVO_INGRESOS, v, n)) {
+        v[pos] = anterior;
+        puts("No se pudo guardar el cambio.");
+    }
+}
+
+/* Elimina por ID, actualiza n y devuelve el arreglo resultante. */
+Ingreso *eliminarIngreso(Ingreso *v, int *n)
+{
+    int pos = seleccionarIngreso(v, *n);
+    if (pos == -1 || !confirmar("Eliminar este ingreso?")) {
+        return v;
+    }
+    Ingreso eliminado = v[pos];
+    for (int i = pos; i < *n - 1; i++) {
+        v[i] = v[i + 1];
+    }
+    if (!guardarIngresos(ARCHIVO_INGRESOS, v, *n - 1)) {
+        for (int i = *n - 1; i > pos; i--) {
+            v[i] = v[i - 1];
+        }
+        v[pos] = eliminado;
+        puts("No se pudo guardar la baja.");
+        return v;
+    }
+    (*n)--;
+    puts("Ingreso eliminado.");
+    if (*n == 0) {
+        free(v);
+        return NULL;
+    }
+    Ingreso *reducido = realloc(v, *n * sizeof *v);
+    return reducido != NULL ? reducido : v;
 }

@@ -66,7 +66,7 @@ int main(void)
                 printf("Registrar gasto: pendiente (etapa 4).\n");
                 break;
             case 3:
-                listarIngresos(ingresos, numIngresos);
+                consultarIngresos(ingresos, numIngresos);
                 break;
             case 4:
                 printf("Consultar gastos: pendiente (etapa 4).\n");
@@ -78,7 +78,7 @@ int main(void)
                 }
                 switch (tipo) {
                     case 1:
-                        printf("Modificar ingreso: pendiente (etapa 3).\n");
+                        modificarIngreso(ingresos, numIngresos);
                         break;
                     case 2:
                         printf("Modificar gasto: pendiente (etapa 4).\n");
@@ -94,7 +94,7 @@ int main(void)
                 }
                 switch (tipo) {
                     case 1:
-                        printf("Eliminar ingreso: pendiente (etapa 3).\n");
+                        ingresos = eliminarIngreso(ingresos, &numIngresos);
                         break;
                     case 2:
                         printf("Eliminar gasto: pendiente (etapa 4).\n");
